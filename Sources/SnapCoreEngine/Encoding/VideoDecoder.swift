@@ -5,6 +5,7 @@
 //  Created by Aryan Rogye on 12/16/26.
 //
 
+import AVFoundation
 import CoreMedia
 
 public final class VideoDecoder {
@@ -46,21 +47,36 @@ public final class VideoDecoder {
 
     public static func createLiveH264SampleBuffer(
         h264Data: Data,
-        formatDescription: CMFormatDescription
+        formatDescription: CMFormatDescription,
+        displayImmediately: Bool,
+        withTime time: CMTime? = nil,
     ) throws -> CMSampleBuffer {
 
         /// create and populate the BlockBuffer with the h264 data
         let blockBuffer = try CMBlockBuffer.allocateAndCopy(data: h264Data)
 
+        var timing: CMSampleTimingInfo? = nil
+
+        if let time {
+            timing = CMSampleTimingInfo(
+                duration: .invalid,
+                presentationTimeStamp: time,
+                decodeTimeStamp: .invalid
+            )
+        }
+
         /// create a sample buffer using the information
         let sampleBuffer = try CMSampleBuffer.createSampleBuffer(
             h264Data: h264Data,
             blockBuffer: blockBuffer,
-            formatDescription: formatDescription
+            formatDescription: formatDescription,
+            withTimingInfo: timing
         )
 
         /// Attach DisplayImmediately flag
-        CMSampleBuffer.attachDisplayImmediatelyFlag(sampleBuffer: sampleBuffer)
+        if displayImmediately {
+            CMSampleBuffer.attachDisplayImmediatelyFlag(sampleBuffer: sampleBuffer)
+        }
 
         return sampleBuffer
     }
