@@ -79,6 +79,11 @@ public final class AudioEncoder {
             }
         )
 
+        guard result != .error else {
+            print("Audio encoding failed:", error?.localizedDescription ?? "Unknown error")
+            return nil
+        }
+
         guard compressedBuffer.byteLength > 0 else { return nil }
 
         let data = Data(
